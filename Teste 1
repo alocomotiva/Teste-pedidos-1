@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cardápio Digital - Faça seu pedido pelo WhatsApp</title>
+    <style>
+        :root {
+            --primary: #25D366;
+            --secondary: #128C7E;
+            --dark: #075E54;
+            --light: #DCF8C6;
+            --accent: #EDEDED;
+            --text: #333333;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: var(--text);
+        }
+        
+        header {
+            background: linear-gradient(to right, var(--secondary), var(--dark));
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .categories {
+            display: flex;
+            overflow-x: auto;
+            gap: 10px;
+            padding: 15px 0;
+            margin-bottom: 20px;
+        }
+        
+        .category-btn {
+            background: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            white-space: nowrap;
+            transition: all 0.3s;
+        }
+        
+        .category-btn.active, .category-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .product-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .product-image {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+        
+        .product-info {
+            padding: 15px;
+        }
+        
+        .product-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .product-description {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+            height: 40px;
+            overflow: hidden;
+        }
+        
+        .product-price {
+            font-weight: bold;
+            color: var(--dark);
+            margin-bottom: 15px;
+        }
+        
+        .whatsapp-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            width: 100%;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            transition: background 0.3s;
+        }
+        
+        .whatsapp-btn:hover {
+            background: var(--secondary);
+        }
+        
+        .cart-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 100;
+        }
+        
+        .cart-btn {
+            background: var(--primary);
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            cursor: pointer;
+            border: none;
+        }
+        
+        .cart-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: red;
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .cart-modal {
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            width: 350px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            padding: 20px;
+            display: none;
+            z-index: 101;
+        }
+        
+        .cart-modal.show {
+            display: block;
+        }
+        
+        .cart-title {
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .cart-items {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #f5f5f5;
+        }
+        
+        .cart-total {
+            margin-top: 15px;
+            font-weight: bold;
+            text-align: right;
+            padding-top: 10px;
+            border-top: 1px solid #eee;
+        }
+        
+        .send-order {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 5px;
+            width: 100%;
+            margin-top: 15px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        @media (max-width: 768px) {
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+            
+            .cart-modal {
+                width: 300px;
+                right: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">🍕 Restaurante Sabor & Arte</div>
+        <p>Faça seu pedido pelo WhatsApp</p>
+    </header>
+    
+    <div class="container">
+        <div class="categories">
+            <button class="category-btn active" data-category="all">Todos</button>
+            <button class="category-btn" data-category="pizzas">Pizzas</button>
+            <button class="category-btn" data-category="burgers">Hambúrgueres</button>
+            <button class="category-btn" data-category="drinks">Bebidas</button>
+            <button class="category-btn" data-category="desserts">Sobremesas</button>
+        </div>
+        
+        <div class="products-grid" id="products-grid">
+            <!-- Produtos serão carregados via JavaScript -->
+        </div>
+    </div>
+    
+    <div class="cart-container">
+        <button class="cart-btn" id="cart-btn">🛒</button>
+        <span class="cart-count" id="cart-count">0</span>
+    </div>
+    
+    <div class="cart-modal" id="cart-modal">
+        <h3 class="cart-title">Seu Pedido</h3>
+        <div class="cart-items" id="cart-items">
+            <!-- Itens do carrinho serão adicionados aqui -->
+        </div>
+        <div class="cart-total" id="cart-total">Total: R$ 0,00</div>
+        <button class="send-order" id="send-order">Enviar pedido via WhatsApp</button>
+    </div>
+
+    <script>
+        // Dados dos produtos (simulando um banco de dados)
+        const products = [
+            {
+                id: 1,
+                name: "Pizza Margherita",
+                description: "Molho de tomate, mussarela e manjericão",
+                price: 35.90,
+                category: "pizzas",
+                image: "https://via.placeholder.com/300x200/FF9999/FFFFFF?text=Pizza+Margherita"
+            },
+            {
+                id: 2,
+                name: "Pizza Calabresa",
+                description: "Molho de tomate, mussarela e calabresa",
+                price: 38.90,
+                category: "pizzas",
+                image: "https://via.placeholder.com/300x200/FF9999/FFFFFF?text=Pizza+Calabresa"
+            },
+            {
+                id: 3,
+                name: "Hambúrguer Clássico",
+                description: "Pão, carne, queijo, alface e tomate",
+                price: 22.90,
+                category: "burgers",
+                image: "https://via.placeholder.com/300x200/99CC99/FFFFFF?text=Hambúrguer+Clássico"
+            },
+            {
+                id: 4,
+                name: "Hambúrguer Bacon",
+                description: "Pão, carne, queijo, bacon e molho especial",
+                price: 26.90,
+                category: "burgers",
+                image: "https://via.placeholder.com/300x200/99CC99/FFFFFF?text=Hambúrguer+Bacon"
+            },
+            {
+                id: 5,
+                name: "Refrigerante",
+                description: "Lata 350ml - Escolha o sabor",
+                price: 5.90,
+                category: "drinks",
+                image: "https://via.placeholder.com/300x200/9999FF/FFFFFF?text=Refrigerante"
+            },
+            {
+                id: 6,
+                name: "Suco Natural",
+                description: "500ml - Laranja, limão ou abacaxi",
+                price: 8.90,
+                category: "drinks",
+                image: "https://via.placeholder.com/300x200/9999FF/FFFFFF?text=Suco+Natural"
+            },
+            {
+                id: 7,
+                name: "Brownie",
+                description: "Com sorvete e calda de chocolate",
+                price: 12.90,
+                category: "desserts",
+                image: "https://via.placeholder.com/300x200/FFCC99/FFFFFF?text=Brownie"
+            },
+            {
+                id: 8,
+                name: "Pudim",
+                description: "Caseiro com calda de caramelo",
+                price: 9.90,
+                category: "desserts",
+                image: "https://via.placeholder.com/300x200/FFCC99/FFFFFF?text=Pudim"
+            }
+        ];
+        
+        // Variáveis globais
+        let cart = [];
+        let currentCategory = 'all';
+        
+        // Elementos do DOM
+        const productsGrid = document.getElementById('products-grid');
+        const cartCount = document.getElementById('cart-count');
+        const cartBtn = document.getElementById('cart-btn');
+        const cartModal = document.getElementById('cart-modal');
+        const cartItems = document.getElementById('cart-items');
+        const cartTotal = document.getElementById('cart-total');
+        const sendOrderBtn = document.getElementById('send-order');
+        const categoryButtons = document.querySelectorAll('.category-btn');
+        
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', () => {
+            renderProducts();
+            setupEventListeners();
+        });
+        
+        // Configurar event listeners
+        function setupEventListeners() {
+            // Botões de categoria
+            categoryButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    categoryButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    currentCategory = button.dataset.category;
+                    renderProducts();
+                });
+            });
+            
+            // Abrir/fechar carrinho
+            cartBtn.addEventListener('click', toggleCart);
+            
+            // Enviar pedido
+            sendOrderBtn.addEventListener('click', sendOrder);
+        }
+        
+        // Renderizar produtos
+        function renderProducts() {
+            productsGrid.innerHTML = '';
+            
+            const filteredProducts = currentCategory === 'all' 
+                ? products 
+                : products.filter(product => product.category === currentCategory);
+            
+            filteredProducts.forEach(product => {
+                const productCard = document.createElement('div');
+                productCard.className = 'product-card';
+                productCard.innerHTML = `
+                    <img src="${product.image}" alt="${product.name}" class="product-image">
+                    <div class="product-info">
+                        <div class="product-title">${product.name}</div>
+                        <div class="product-description">${product.description}</div>
+                        <div class="product-price">R$ ${product.price.toFixed(2)}</div>
+                        <button class="whatsapp-btn" data-id="${product.id}">
+                            <span>Adicionar</span>
+                        </button>
+                    </div>
+                `;
+                
+                productsGrid.appendChild(productCard);
+                
+                // Adicionar evento ao botão
+                const addButton = productCard.querySelector('.whatsapp-btn');
+                addButton.addEventListener('click', () => addToCart(product));
+            });
+        }
+        
+        // Adicionar ao carrinho
+        function addToCart(product) {
+            const existingItem = cart.find(item => item.id === product.id);
+            
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({
+                    ...product,
+                    quantity: 1
+                });
+            }
+            
+            updateCart();
+            showCart(); // Mostra o carrinho ao adicionar um item
+        }
+        
+        // Atualizar carrinho
+        function updateCart() {
+            cartCount.textContent = cart.reduce((total, item) => total + item.quantity, 0);
+            
+            cartItems.innerHTML = '';
+            let total = 0;
+            
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                
+                const cartItem = document.createElement('div');
+                cartItem.className = 'cart-item';
+                cartItem.innerHTML = `
+                    <div>
+                        <strong>${item.name}</strong>
+                        <div>R$ ${item.price.toFixed(2)} x ${item.quantity}</div>
+                    </div>
+                    <div>R$ ${itemTotal.toFixed(2)}</div>
+                `;
+                
+                cartItems.appendChild(cartItem);
+            });
+            
+            cartTotal.textContent = `Total: R$ ${total.toFixed(2)}`;
+        }
+        
+        // Alternar visibilidade do carrinho
+        function toggleCart() {
+            cartModal.classList.toggle('show');
+        }
+        
+        // Mostrar carrinho
+        function showCart() {
+            cartModal.classList.add('show');
+        }
+        
+        // Enviar pedido via WhatsApp
+        function sendOrder() {
+            if (cart.length === 0) {
+                alert('Adicione itens ao pedido primeiro!');
+                return;
+            }
+            
+            let message = 'Olá! Gostaria de fazer um pedido:\n\n';
+            let total = 0;
+            
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                message += `- ${item.name} x${item.quantity} - R$ ${itemTotal.toFixed(2)}\n`;
+            });
+            
+            message += `\n*Total: R$ ${total.toFixed(2)}*`;
+            message += `\n\nEndereço de entrega:\n[Informe seu endereço aqui]`;
+            
+            // Codificar a mensagem para URL
+            const encodedMessage = encodeURIComponent(message);
+            
+            // Número de WhatsApp (substitua pelo número real)
+            const phoneNumber = '5547989250516';
+            
+            // Abrir WhatsApp
+            window.open(`https://wa.me/${phoneNumber}?text=${encodedMessage}`, '_blank');
+            
+            // Limpar carrinho após enviar
+            cart = [];
+            updateCart();
+            cartModal.classList.remove('show');
+        }
+    </script>
+</body>
+</html>
